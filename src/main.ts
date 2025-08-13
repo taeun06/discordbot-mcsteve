@@ -8,7 +8,7 @@ import { dirname, join } from 'path';
 import { commands, loadCommands, commandProcess } from './commands.js';
 import { logger } from './util/log.js';
 
-const VERSION = 'v0.1.0';
+const VERSION = 'v0.2.0';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);

@@ -10,7 +10,7 @@ import {
 } from 'discord.js';
 import type { Command } from '../commands.js';
 import { logger } from '../util/log.js';
-import { queryServer } from '../util/server.js';
+import { queryServer, extractPlugins } from '../util/server.js';
 
 export const cmd : Command = {
   data: new SlashCommandBuilder()
@@ -57,7 +57,7 @@ export const cmd : Command = {
     const intervalId = setInterval(async () => {
       const msg = await sendMCStatus(address, port, channel, lastMessage);
       if(msg) lastMessage = msg;
-    }, 10000);
+    }, 20000);
 
     guildIntervals.set(serverKey, intervalId);
 
@@ -89,14 +89,20 @@ async function sendMCStatus(
 
     const embed = new EmbedBuilder()
     if(serverOnline) {
+      const motd = response.MOTD!;
       const max = response.maxPlayers;
       const online = response.numPlayers;
       const players = response.players!;
-
+      const version = response.version!;
+      const plugins = extractPlugins(response.plugins);
+      
       embed
         .setTitle(`🎮 ${address}:${port} 상태`)
         .addFields(
+          { name: motd, value:'' },
           { name: '서버 상태', value:':green_circle: online' },
+          { name: '마인크래프트 버전', value: version },
+          { name: '설치된 플러그인', value: plugins[0] ? plugins.join("\n") : '없음' },
           { name: '접속자 수', value: `${online}/${max}`, inline: true },
           { name: '플레이어 목록', value: players.length ? players.join('\n') : '없음' }
         )

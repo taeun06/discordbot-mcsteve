@@ -10,7 +10,7 @@ import {
 } from 'discord.js';
 import type { Command } from '../commands.js';
 import { logger } from '../util/log.js';
-import { queryServer, extractPlugins } from '../util/server.js';
+import { queryServer, extractPlugins } from '../util/mc_stat.js';
 
 export const cmd : Command = {
   data: new SlashCommandBuilder()
@@ -89,17 +89,23 @@ async function sendMCStatus(
 
     const embed = new EmbedBuilder()
     if(serverOnline) {
-      const motd = response.MOTD!;
-      const max = response.maxPlayers;
-      const online = response.numPlayers;
-      const players = response.players!;
-      const version = response.version!;
-      const plugins = extractPlugins(response.plugins);
+      const motd = response.stats!.MOTD;
+      const max = response.stats!.maxPlayers;
+      const online = response.stats!.numPlayers;
+      const players = response.stats!.players;
+      const version = response.stats!.version;
+      const plugins = response.stats!.plugins;
+      const clamp = (s: string, n: number) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+      const sanitizeMotd = (motd?: string) =>
+        motd
+          ?.replace(/\xA7[0-9A-FK-OR]/gi, '')           // § 컬러/포맷 코드 제거
+          .replace(/@everyone/g, '@\u200Beveryone')      // 멘션 무효화
+          .replace(/@here/g, '@\u200Bhere');
       
       embed
         .setTitle(`🎮 ${address}:${port} 상태`)
+        .setDescription(clamp(sanitizeMotd(motd) ?? ' ', 4096))
         .addFields(
-          { name: motd, value:'' },
           { name: '서버 상태', value:':green_circle: online' },
           { name: '마인크래프트 버전', value: version },
           { name: '설치된 플러그인', value: plugins[0] ? plugins.join("\n") : '없음' },
